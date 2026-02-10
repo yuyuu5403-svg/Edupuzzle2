@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPuzzle Master v2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Poppins:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8fafc;
+            touch-action: manipulation;
+        }
+
+        .heading-font { font-family: 'Fredoka', sans-serif; }
+
+        .gradient-main { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        
+        .puzzle-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .puzzle-card:active { transform: scale(0.95); }
+        
+        .selected-answer {
+            border-color: #6366f1 !important;
+            background-color: #eef2ff !important;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
+
+        .correct-flash { animation: correct-anim 0.5s ease; }
+        @keyframes correct-anim {
+            0% { background-color: white; }
+            50% { background-color: #bbf7d0; }
+            100% { background-color: white; }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Top Bar -->
+        <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200 p-4">
+            <div class="max-w-5xl mx-auto flex justify-between items-center">
+                <h1 class="heading-font text-2xl font-bold text-indigo-600">EduPuzzle <span class="text-purple-500 text-sm">v2.0</span></h1>
+                <div id="game-stats" class="hidden flex items-center gap-4">
+                    <div class="text-xs font-bold uppercase text-slate-400">Skor: <span id="live-score" class="text-indigo-600 text-lg">0</span></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow p-4 md:p-6 max-w-5xl mx-auto w-full">
+            
+            <!-- SECTION: HOME -->
+            <section id="view-home" class="view space-y-8 py-10">
+                <div class="text-center space-y-4">
+                    <h2 class="heading-font text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">Pilih Petualanganmu!</h2>
+                    <p class="text-slate-500 max-w-xl mx-auto">Pelajari materi mendalam dan selesaikan tantangan menyusun logika melalui kuis interaktif.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Biologi Card -->
+                    <div onclick="initSubject('biologi')" class="puzzle-card bg-white p-8 rounded-3xl shadow-xl border border-slate-100 text-center hover:shadow-2xl">
+                        <div class="text-6xl mb-4 float-anim">🫀</div>
+                        <h3 class="heading-font text-2xl font-bold text-slate-800">Biologi</h3>
+                        <p class="text-sm text-slate-400 mt-2">Struktur Tubuh & Organ Vital</p>
+                        <div class="mt-4 inline-block px-4 py-1 bg-red-100 text-red-600 rounded-full text-xs font-bold">Max Skor: 120</div>
+                    </div>
+                    <!-- Informatika Card -->
+                    <div onclick="initSubject('informatika')" class="puzzle-card bg-white p-8 rounded-3xl shadow-xl border border-slate-100 text-center hover:shadow-2xl">
+                        <div class="text-6xl mb-4 float-anim" style="animation-delay: 0.5s">⚙️</div>
+                        <h3 class="heading-font text-2xl font-bold text-slate-800">Informatika</h3>
+                        <p class="text-sm text-slate-400 mt-2">Algoritma & Flowchart</p>
+                        <div class="mt-4 inline-block px-4 py-1 bg-blue-100 text-blue-600 rounded-full text-xs font-bold">Max Skor: 80</div>
+                    </div>
+                    <!-- Geografi Card -->
+                    <div onclick="initSubject('geografi')" class="puzzle-card bg-white p-8 rounded-3xl shadow-xl border border-slate-100 text-center hover:shadow-2xl">
+                        <div class="text-6xl mb-4 float-anim" style="animation-delay: 1s">🌍</div>
+                        <h3 class="heading-font text-2xl font-bold text-slate-800">Geografi</h3>
+                        <p class="text-sm text-slate-400 mt-2">Benua & Letak Geografis</p>
+                        <div class="mt-4 inline-block px-4 py-1 bg-green-100 text-green-600 rounded-full text-xs font-bold">Max Skor: 100</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: MATERIAL -->
+            <section id="view-material" class="view hidden">
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+                    <div id="mat-header" class="p-8 text-white">
+                        <button onclick="showView('home')" class="mb-4 flex items-center gap-2 text-sm font-bold opacity-80 hover:opacity-100">
+                            <span class="text-xl">←</span> KEMBALI
+                        </button>
+                        <h2 id="mat-title" class="heading-font text-3xl md:text-4xl font-bold"></h2>
+                    </div>
+                    <div class="p-8 md:p-12">
+                        <div id="mat-body" class="prose prose-slate max-w-none text-slate-600 leading-relaxed custom-scroll overflow-y-auto max-h-[50vh] pr-4">
+                            <!-- Injected -->
+                        </div>
+                        <div class="mt-10 flex flex-col items-center gap-4">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Sudah Paham? Mari Uji Kemampuanmu!</p>
+                            <button onclick="startChallenge()" class="gradient-main text-white px-12 py-4 rounded-2xl font-bold text-lg shadow-lg hover:scale-105 transition-transform">
+                                MULAI TANTANGAN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: GAME -->
+            <section id="view-game" class="view hidden">
+                <div class="flex flex-col gap-6">
+                    <!-- Progress Bar -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
+                        <div class="flex gap-2" id="progress-dots">
+                            <!-- Generated -->
+                        </div>
+                        <span id="q-number" class="text-xs font-black text-indigo-500 bg-indigo-50 px-3 py-1 rounded-lg uppercase">Soal 1/10</span>
+                    </div>
+
+                    <!-- Question Container -->
+                    <div id="question-box" class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 min-h-[400px] flex flex-col justify-center text-center">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: RESULT -->
+            <section id="view-result" class="view hidden text-center py-10">
+                <div class="bg-white p-12 rounded-[3rem] shadow-2xl inline-block max-w-lg w-full border-4 border-indigo-50">
+                    <div id="res-icon" class="text-8xl mb-6">🏆</div>
+                    <h2 class="heading-font text-4xl font-bold text-slate-800">Luar Biasa!</h2>
+                    <p class="text-slate-400 mt-2">Kamu telah menyelesaikan mata pelajaran</p>
+                    <div id="res-subject" class="text-xl font-bold text-indigo-600 mt-1 mb-8 uppercase tracking-widest">BIOLOGI</div>
+                    
+                    <div class="relative inline-block mb-10">
+                        <div class="text-7xl font-black text-slate-900" id="res-total-score">0</div>
+                        <div class="text-xs font-bold text-slate-400 uppercase">Skor Akhir</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="showView('home')" class="bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition">MENU UTAMA</button>
+                        <button onclick="initSubject(currentSubjectKey)" class="gradient-main text-white py-4 rounded-2xl font-bold hover:opacity-90 transition shadow-lg">ULANGI</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Notification Overlay -->
+    <div id="feedback" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 transform scale-50">
+        <div id="feedback-content" class="px-10 py-5 rounded-3xl text-white font-bold text-2xl shadow-2xl">
+            BENAR!
+        </div>
+    </div>
+
+    <script>
+        // DATA PELAJARAN
+        const lessons = {
+            biologi: {
+                title: "Anatomi Manusia",
+                color: "from-red-500 to-pink-600",
+                maxScore: 120,
+                material: `
+                    <h3>Sistem Organ Manusia</h3>
+                    <p>Tubuh manusia terdiri dari berbagai sistem yang bekerja secara sinkron. Berikut adalah rincian fungsionalnya:</p>
+                    <ul>
+                        <li><strong>Jantung:</strong> Bagian dari sistem kardiovaskular. Ia bertindak sebagai pompa otot yang mengedarkan darah kaya oksigen ke seluruh sel tubuh. Tanpa jantung, nutrisi tidak dapat terdistribusi.</li>
+                        <li><strong>Paru-paru:</strong> Organ respirasi utama. Di sinilah terjadi <em>difusi gas</em>, di mana oksigen diambil dari udara dan karbon dioksida dikeluarkan dari darah di bagian bernama alveolus.</li>
+                        <li><strong>Otak:</strong> Terdiri dari miliaran neuron. Ia mengolah informasi sensorik dan mengirimkan sinyal motorik. Otak adalah pusat memori, emosi, dan kesadaran.</li>
+                        <li><strong>Lambung:</strong> Organ berotot yang menampung makanan. Ia mengeluarkan asam hidroklorida (HCl) untuk membunuh kuman dan enzim pepsin untuk mengurai protein.</li>
+                        <li><strong>Ginjal:</strong> Sepasang organ berbentuk kacang yang berfungsi sebagai penyaring limbah kimia dari darah. Hasil penyaringannya dibuang melalui urin.</li>
+                        <li><strong>Mata:</strong> Indera penglihatan yang menangkap cahaya dan mengubahnya menjadi impuls listrik untuk diterjemahkan oleh otak.</li>
+                    </ul>
+                `,
+                // Quiz: Text options. Puzzle: Image based (using Emojis as assets)
+                pool: [
+                    { type: 'text', q: "Proses pertukaran O2 dan CO2 di dalam tubuh terjadi di?", a: "Paru-paru", o: ["Hati", "Paru-paru", "Jantung", "Lambung"] },
+                    { type: 'text', q: "Cairan asam untuk membunuh bakteri dalam makanan diproduksi di?", a: "Lambung", o: ["Usus Halus", "Empedu", "Lambung", "Mulut"] },
+                    { type: 'text', q: "Organ yang berfungsi menyaring limbah metabolisme dari darah adalah?", a: "Ginjal", o: ["Hati", "Ginjal", "Paru-paru", "Jantung"] },
+                    { type: 'text', q: "Sistem koordinasi seluruh gerakan tubuh dikendalikan oleh?", a: "Otak", o: ["Sumsum Tulang", "Saraf Tepi", "Otak", "Otot"] },
+                    { type: 'text', q: "Pembuluh darah yang membawa darah keluar dari jantung disebut?", a: "Arteri", o: ["Vena", "Kapiler", "Arteri", "Aorta"] },
+                    { type: 'img', q: "Pilihlah gambar organ yang berfungsi Memompa Darah!", a: '🫀', o: ['🫀', '🧠', '🫁', '🥣'] },
+                    { type: 'img', q: "Pilihlah gambar organ tempat Terjadinya Pertukaran Gas!", a: '🫁', o: ['🫁', '👁️', '🫀', '🥜'] },
+                    { type: 'img', q: "Manakah organ yang menjadi Pusat Kendali Saraf?", a: '🧠', o: ['🦴', '🧠', '🫁', '👂'] },
+                    { type: 'img', q: "Manakah organ yang berfungsi Menyaring Racun/Darah?", a: '🥜', o: ['🥜', '👅', '🥣', '🫀'] },
+                    { type: 'img', q: "Pilihlah organ yang merupakan Indera Penglihatan!", a: '👁️', o: ['👂', '👃', '👁️', '👅'] }
+                ]
+            },
+            informatika: {
+                title: "Algoritma & Logika",
+                color: "from-blue-500 to-indigo-600",
+                maxScore: 80,
+                material: `
+                    <h3>Berpikir Komputasional</h3>
+                    <p>Informatika mengajarkan kita cara memecahkan masalah kompleks menjadi langkah yang sederhana.</p>
+                    <ul>
+                        <li><strong>Algoritma:</strong> Urutan langkah-langkah logis yang memiliki awal dan akhir yang jelas untuk menyelesaikan tugas.</li>
+                        <li><strong>Flowchart:</strong> Diagram yang menggunakan simbol standar untuk menggambarkan alur algoritma.
+                            <ul>
+                                <li><strong>Oval:</strong> Terminator (Mulai/Selesai).</li>
+                                <li><strong>Persegi Panjang:</strong> Proses (Penghitungan/Tindakan).</li>
+                                <li><strong>Belah Ketupat:</strong> Decision (Pilihan/Kondisi Ya atau Tidak).</li>
+                                <li><strong>Jajar Genjang:</strong> Input/Output data.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Variable:</strong> Sebuah 'kontainer' di memori untuk menyimpan nilai data yang bisa berubah-ubah.</li>
+                        <li><strong>Looping:</strong> Perulangan instruksi sampai kondisi tertentu terpenuhi agar efisien.</li>
+                    </ul>
+                `,
+                pool: [
+                    { type: 'text', q: "Simbol flowchart yang digunakan untuk menyatakan 'Mulai' atau 'Selesai' adalah?", a: "Terminator", o: ["Proses", "Terminator", "Decision", "Input"] },
+                    { type: 'text', q: "Instruksi yang dijalankan berulang kali disebut?", a: "Looping", o: ["Branching", "Looping", "Sorting", "Input"] },
+                    { type: 'text', q: "Tempat penyimpanan data yang nilainya dapat berubah-ubah disebut?", a: "Variabel", o: ["Konstanta", "Variabel", "Tipe Data", "Fungsi"] },
+                    { type: 'text', q: "Pernyataan 'Jika suhu > 30 maka nyalakan AC' adalah contoh dari?", a: "Kondisional", o: ["Perulangan", "Input", "Kondisional", "Output"] },
+                    { type: 'text', q: "Langkah-langkah terstruktur untuk menyelesaikan masalah disebut?", a: "Algoritma", o: ["Data", "Hardware", "Algoritma", "Browser"] },
+                    { type: 'img', q: "Pilihlah simbol untuk Menandai Titik Mulai/Selesai!", a: '🟢', o: ['🟢', '🟦', '🔶', '📁'] },
+                    { type: 'img', q: "Pilihlah simbol untuk Menunjukkan Proses Penghitungan!", a: '🟦', o: ['📁', '🟦', '🟢', '🔶'] },
+                    { type: 'img', q: "Pilihlah simbol untuk Mengambil Keputusan (Ya/Tidak)!", a: '🔶', o: ['🟢', '📁', '🟦', '🔶'] },
+                    { type: 'img', q: "Manakah yang melambangkan Masukan/Keluaran (Input/Output)?", a: '📁', o: ['📁', '🟢', '🟦', '🔶'] },
+                    { type: 'img', q: "Pilihlah gambar yang melambangkan Eksekusi Perintah!", a: '⚙️', o: ['⚙️', '💬', '🛑', '🏁'] }
+                ]
+            },
+            geografi: {
+                title: "Benua Dunia",
+                color: "from-green-500 to-teal-600",
+                maxScore: 100,
+                material: `
+                    <h3>Geografi Regional Dunia</h3>
+                    <p>Permukaan bumi terdiri dari daratan luas yang disebut benua. Berikut karakteristiknya:</p>
+                    <ul>
+                        <li><strong>Asia:</strong> Benua paling luas di dunia. Memiliki titik tertinggi (Everest) dan populasi terbanyak.</li>
+                        <li><strong>Afrika:</strong> Dikenal sebagai benua hitam, memiliki Gurun Sahara yang merupakan gurun panas terbesar.</li>
+                        <li><strong>Eropa:</strong> Memiliki banyak negara maju dan secara daratan menyatu dengan Asia (Eurasia).</li>
+                        <li><strong>Amerika:</strong> Terbagi menjadi Amerika Utara dan Selatan. Memiliki hutan hujan Amazon sebagai paru-paru dunia.</li>
+                        <li><strong>Australia:</strong> Benua terkecil dan satu-satunya benua yang hanya terdiri dari satu negara utama.</li>
+                        <li><strong>Antartika:</strong> Benua tak berpenghuni tetap yang tertutup lapisan es abadi.</li>
+                    </ul>
+                `,
+                pool: [
+                    { type: 'text', q: "Benua yang memiliki wilayah paling luas di dunia adalah?", a: "Asia", o: ["Afrika", "Amerika", "Asia", "Eropa"] },
+                    { type: 'text', q: "Hutan Amazon yang sangat luas terletak di benua?", a: "Amerika", o: ["Eropa", "Asia", "Amerika", "Australia"] },
+                    { type: 'text', q: "Benua yang dijuluki sebagai Benua Hijau (karena banyak hutan) adalah?", a: "Eropa", o: ["Eropa", "Asia", "Afrika", "Antartika"] },
+                    { type: 'text', q: "Gurun Sahara yang legendaris terletak di benua?", a: "Afrika", o: ["Asia", "Australia", "Afrika", "Amerika"] },
+                    { type: 'text', q: "Benua yang tidak memiliki penduduk asli karena suhu sangat dingin adalah?", a: "Antartika", o: ["Australia", "Antartika", "Eropa", "Amerika"] },
+                    { type: 'img', q: "Pilihlah ikon Benua Terbesar di Dunia (Asia)!", a: '🏯', o: ['🏯', '🦁', '🏰', '🗽'] },
+                    { type: 'img', q: "Pilihlah ikon Benua Safari & Gurun (Afrika)!", a: '🦁', o: ['🏯', '🦁', '🏰', '🗽'] },
+                    { type: 'img', q: "Pilihlah ikon Benua dengan Menara Eiffel (Eropa)!", a: '🏰', o: ['🏯', '🦁', '🏰', '🗽'] },
+                    { type: 'img', q: "Pilihlah ikon Benua dengan Patung Liberty (Amerika)!", a: '🗽', o: ['🏯', '🦁', '🏰', '🗽'] },
+                    { type: 'img', q: "Pilihlah ikon Benua Kanguru (Australia)!", a: '🦘', o: ['🦘', '🐧', '🐼', '🐪'] }
+                ]
+            }
+        };
+
+        // GAME STATE
+        let currentSubjectKey = '';
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let currentScore = 0;
+        let lastTapTime = 0;
+
+        // NAVIGATION
+        function showView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${id}`).classList.remove('hidden');
+            
+            const stats = document.getElementById('game-stats');
+            id === 'game' ? stats.classList.remove('hidden') : stats.classList.add('hidden');
+        }
+
+        function initSubject(key) {
+            currentSubjectKey = key;
+            const data = lessons[key];
+            
+            // Setup Material
+            document.getElementById('mat-title').innerText = data.title;
+            const header = document.getElementById('mat-header');
+            header.className = `p-8 text-white bg-gradient-to-r ${data.color}`;
+            document.getElementById('mat-body').innerHTML = data.material;
+            
+            showView('material');
+        }
+
+        function startChallenge() {
+            const data = lessons[currentSubjectKey];
+            // Get 10 questions and shuffle
+            currentQuestions = [...da
